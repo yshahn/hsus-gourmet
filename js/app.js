@@ -914,13 +914,13 @@ async function quickRegister() {
   if (!_pendingContactInfo) { continueAsGuest(); return; }
 
   const { firstName, lastName, email, phone } = _pendingContactInfo;
-  const signupBonus = [{ desc: 'Sign Up Bonus', pts: 500, date: Date.now() }];
+  const signupBonus = []; // no sign-up bonus at Hsu's Gourmet
   const user = {
     firstName: firstName || 'Guest',
     lastName:  lastName  || '',
     email,
     phone,
-    points:     500,       // $5 in rewards, usable immediately
+    points:     0,
     tierPoints: 0,
     pointsLog:  signupBonus,
     createdAt:  Date.now(),
@@ -933,14 +933,14 @@ async function quickRegister() {
     const fbUrl = window.location.origin + '/js/firebase-menu.js';
     const { saveProfileToFirebase, savePointsToFirebase } = await import(fbUrl);
     await saveProfileToFirebase({ firstName, lastName, email, phone, createdAt: user.createdAt });
-    await savePointsToFirebase(email, 500, signupBonus, 500);
+    await savePointsToFirebase(email, 0, signupBonus, 0);
     console.log('✅ New member saved to Firebase:', email);
   } catch(e) {
     console.warn('Firebase signup save failed (user still created locally):', e);
   }
 
   updateAuthUI();
-  showToastMsg('🎁 Account created! $5 in rewards added.');
+  showToastMsg('🎉 Account created! You will now earn rewards on every order.');
   proceedToCheckoutScreen();
 }
 
